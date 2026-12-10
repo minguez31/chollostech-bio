@@ -36,19 +36,8 @@ AWIN_PID = os.environ.get("AWIN_PID", "3141378")
 INSTANT_GAMING_TAG = os.environ.get("INSTANT_GAMING_TAG", "gamer-78d677")
 TRADEDOUBLER_SITE_ID = os.environ.get("TRADEDOUBLER_SITE_ID", "3508220")
 
-# Catálogo permanente de partners con programas activos y comisiones altas
+# Catálogo permanente de partners con programas activos y comisiones verificadas
 OFERTAS_PARTNERS_DESTACADAS = [
-    {
-        "id": "partner_anthbot_black_friday",
-        "titulo": "Robot Cortacésped ANTHBOT M5/M9 (Black Friday EU Store)",
-        "precio": "499,00 € (-200€)",
-        "tienda": "Anthbot Official (Awin)",
-        "link_chollo": "https://anthbot.com/pages/black-friday-sale",
-        "link_afiliado": f"https://www.awin1.com/cread.php?awinaffid={AWIN_PID}&ued=https%3A%2F%2Fanthbot.com%2Fpages%2Fblack-friday-sale",
-        "destacado": True,
-        "detalles": "Garaje oficial por 1€ y cupón extra ABAFF10 (10% acumulable). Robot inteligente sin cables perimetrales.",
-        "imagen_url": "https://anthbot.com/cdn/shop/files/M5_banner.jpg"
-    },
     {
         "id": "partner_razer_seiren_v3",
         "titulo": "Micrófono Gaming Razer Seiren V3 Chroma (RGB Reactivo)",
@@ -98,6 +87,13 @@ PALABRAS_CLAVE_TECH = [
     "juego", "playstation", "grafica", "gráfica", "rtx", "ryzen", "intel",
     "ssd", "nvme", "disco", "wifi", "router", "switch", "oled", "qled",
     "consola", "mando", "controller", "tv", "pantalla", "cargador", "hub", "dock"
+]
+
+PALABRAS_EXCLUIR = [
+    "juguete", "juguetes", "muñeca", "peluche", "infantil", "niños", "bebé", "bebe",
+    "vino", "whisky", "bombones", "chocolate", "perfume", "colonia", "crema",
+    "cacerola", "sarten", "alfombra", "pendientes", "brazalete", "ropa",
+    "zapatillas", "camiseta", "robots solares"
 ]
 
 class StopRedirect(Exception):
@@ -180,30 +176,20 @@ def monetizar_enlace(raw_dest_url, tienda, titulo_clean):
         clean_pc = limpiar_url_base(dest) if dest.startswith("http") else f"https://www.pccomponentes.com/buscar/?query={urllib.parse.quote_plus(titulo_clean[:30])}"
         return f"https://www.awin1.com/cread.php?awinmid=20981&awinaffid={AWIN_PID}&ued={urllib.parse.quote(clean_pc, safe='')}"
 
-    # 3. MEDIAMARKT (TradeDoubler 15610 | Site ID: TRADEDOUBLER_SITE_ID)
-    if "mediamarkt.es" in dest_lower or "mediamarkt" in tienda_lower:
-        clean_mm = limpiar_url_base(dest) if dest.startswith("http") else f"https://www.mediamarkt.es/es/search.html?query={urllib.parse.quote_plus(titulo_clean[:30])}"
-        if TRADEDOUBLER_SITE_ID:
-            return f"https://clk.tradedoubler.com/click?p=15610&a={TRADEDOUBLER_SITE_ID}&url={urllib.parse.quote(clean_mm, safe='')}"
-        return clean_mm
-
-    # 4. INSTANT GAMING (Tag: INSTANT_GAMING_TAG)
+    # 3. INSTANT GAMING (Tag: INSTANT_GAMING_TAG)
     if "instant-gaming.com" in dest_lower or "instant gaming" in tienda_lower:
         if dest.startswith("http"):
             parsed = urllib.parse.urlparse(dest)
             return f"{parsed.scheme}://{parsed.netloc}{parsed.path}?igr={INSTANT_GAMING_TAG}"
         return f"https://www.instant-gaming.com/es/?igr={INSTANT_GAMING_TAG}"
 
-    # 5. MIRAVIA (Awin merchant: 37166)
+    # 4. MIRAVIA (Awin merchant: 37166)
     if "miravia.es" in dest_lower or "miravia" in tienda_lower:
         clean_mv = limpiar_url_base(dest) if dest.startswith("http") else dest
         return f"https://www.awin1.com/cread.php?awinmid=37166&awinaffid={AWIN_PID}&ued={urllib.parse.quote(clean_mv, safe='')}"
 
-    # 6. OTRAS TIENDAS DIRECTAS RECONOCIDAS (AliExpress, Nikon, LG, El Corte Inglés, Steam, etc.)
-    if dest.startswith("http") and "chollometro.com" not in dest_lower and "pepper.com" not in dest_lower:
-        return limpiar_url_base(dest)
-
-    # 7. Si no se pudo resolver el destino a tienda directa: RECHAZAR (NUNCA enlaces de chollometro)
+    # Descartado: MediaMarkt (TradeDoubler p=15610 devuelve 'This link is not active'),
+    # AliExpress (API en revisión) y tiendas directas sin programa activo (Fnac, Carrefour, Vivo, etc.)
     return None
 
 def cargar_historial():
@@ -249,6 +235,8 @@ def rastrear_ofertas_frescas(limite=10):
                     continue
 
                 t_lower = title.lower()
+                if any(ex in t_lower for ex in PALABRAS_EXCLUIR):
+                    continue
                 es_tech = any(k in t_lower for k in PALABRAS_CLAVE_TECH)
                 if not es_tech:
                     continue
