@@ -423,6 +423,11 @@ def ejecutar_ciclo_completo(auto_publicar=False):
         print("ℹ️ Sin nuevos candidatos en esta pasada.")
 
     guardar_historial(historial)
+    try:
+        import generador_seo_comparativas
+        generador_seo_comparativas.actualizar_guias_seo(ofertas_vivas=ofertas)
+    except Exception as e:
+        print(f"⚠️ Aviso actualizando guías SEO: {e}")
     print("🏁 Ciclo de automatización completado con éxito.")
 
 if __name__ == "__main__":

@@ -51,5 +51,5 @@ jobs:
         run: |
           git config --global user.name "ChollosTech Cloud Bot"
           git config --global user.email "bot@chollostech.cloud"
-          git add index.html publicados_cloud.json 2>/dev/null || true
+          git add index.html publicados_cloud.json sitemap.xml mejores-*.html ofertas-*.html 2>/dev/null || true
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore(cloud): sincronización automática continua de chollos y bio [skip ci]" && git push)
