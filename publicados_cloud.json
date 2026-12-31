@@ -1,6 +1,5 @@
 {
   "publicados": [
-    "deal_2123231",
     "deal_2123536",
     "deal_2123777",
     "deal_2123870",
@@ -59,8 +58,9 @@
     "deal_2136334",
     "deal_2136543",
     "deal_2137005",
-    "deal_2137033"
+    "deal_2137033",
+    "deal_2137317"
   ],
-  "ultimo_envio_ts": 1798658854,
-  "ultima_actualizacion": "2026-12-30T19:27:51.162063+00:00"
+  "ultimo_envio_ts": 1798675622,
+  "ultima_actualizacion": "2026-12-31T00:07:20.880446+00:00"
 }
